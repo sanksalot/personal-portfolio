@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build log</title>
+<meta name="description" content="Long-form series on robotics and computer vision: Structure from Motion and SLAM, worked out from first principles.">
+<script>(function(){var t=localStorage.getItem('ps-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/blog.css">
+</head>
+<body>
+
+<div class="backbar">
+  <a class="backbtn" href="../index.html">&larr; Portfolio</a>
+</div>
+
+<article class="main">
+
+  <h1>Build log</h1>
+  <p class="meta">Poorna Sasank Sesetti &middot; robotics and computer vision, worked out from first principles.</p>
+
+  <p>
+    Everything here is written as a series: one system, taken apart chapter by
+    chapter, with the maths set beside the code that implements it. These are
+    notes from my MSc work as it happens, not tutorials written afterwards.
+  </p>
+
+  <hr>
+
+  <h2 id="sfm">Series 01: Building Structure from Motion from scratch</h2>
+  <p class="meta">Four chapters &middot; complete &middot; Python, NumPy, OpenCV</p>
+
+  <p>
+    A ground-up implementation of two-view Structure from Motion, from raw image
+    pairs to a coloured 3D point cloud. Hand-rolled 8-point algorithm, RANSAC, DLT
+    triangulation and a full evaluation suite. Code:
+    <a href="https://github.com/sanksalot/casualSfM">github.com/sanksalot/casualSfM</a>.
+  </p>
+
+  <div class="post-list">
+    <a class="post-row" href="casual-sfm/ch1.html">
+      <span class="when">Chapter 01 &middot; February 2026</span>
+      <span class="what">Feature detection &amp; matching</span>
+      <span class="why">SIFT keypoints, the 128-dimensional descriptor, and Lowe's ratio test.</span>
+    </a>
+
+    <a class="post-row" href="casual-sfm/ch2.html">
+      <span class="when">Chapter 02 &middot; March 2026</span>
+      <span class="what">The fundamental matrix</span>
+      <span class="why">The epipolar constraint, Hartley normalisation, SVD, and the symmetric
+        epipolar distance inside RANSAC.</span>
+    </a>
+
+    <a class="post-row" href="casual-sfm/ch3.html">
+      <span class="when">Chapter 03 &middot; April 2026</span>
+      <span class="what">Pose recovery &amp; triangulation</span>
+      <span class="why">The essential matrix, the cheirality check, DLT triangulation, and
+        assembling the pipeline.</span>
+    </a>
+
+    <a class="post-row" href="casual-sfm/ch4.html">
+      <span class="when">Chapter 04 &middot; April 2026</span>
+      <span class="what">Evaluation &amp; visualisation</span>
+      <span class="why">701 points at 0.50 px mean reprojection error, the depth distribution,
+        and inspecting the result in Rerun.</span>
+    </a>
+  </div>
+
+  <hr>
+
+  <h2 id="slam">Series 02: Building a visual SLAM system</h2>
+  <p class="meta">Three chapters planned &middot; not started &middot; C++, GTSAM</p>
+
+  <p>
+    Taking SfM further: loop closure, factor graph optimisation, and a full SLAM
+    system. Starts once the SfM series wraps up.
+  </p>
+
+  <div class="post-list">
+    <span class="post-row planned">
+      <span class="when">Chapter 01 &middot; planned</span>
+      <span class="what">Why SLAM? Extending SfM with a live map</span>
+      <span class="why">Limits of offline SfM, keyframe management, online operation.</span>
+    </span>
+
+    <span class="post-row planned">
+      <span class="when">Chapter 02 &middot; planned</span>
+      <span class="what">Factor graphs &amp; graph optimisation</span>
+      <span class="why">GTSAM, the pose graph, bundle adjustment.</span>
+    </span>
+
+    <span class="post-row planned">
+      <span class="when">Chapter 03 &middot; planned</span>
+      <span class="what">Loop closure detection with DBoW2</span>
+      <span class="why">Bag of visual words, place recognition.</span>
+    </span>
+  </div>
+
+  <footer class="site-footer">
+    &copy; 2026 Poorna Sasank Sesetti
+  </footer>
+
+</article>
+
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

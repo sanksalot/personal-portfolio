@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ch 01: Feature Detection & Matching · casualSfM</title>
+  <script>(function(){var t=localStorage.getItem('ps-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+
+
+  <!-- KaTeX for real typeset math -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/blog.css">
+</head>
+<body>
+
+  <div class="backbar">
+    <a class="backbtn" href="../../index.html">&larr; Portfolio</a>
+  </div>
+
+  <!-- ===== chapter ===== -->
+  <article class="main">
+
+    <header class="ch-head">
+      <div class="breadcrumb">
+        <a href="../index.html">Build Log</a><span class="sep">/</span>
+        <span>casualSfM</span><span class="sep">/</span>
+        <span class="current">Ch 01</span>
+      </div>
+      <div class="ch-kicker">
+        <span class="badge badge--warm">Series 01 · Ch 01</span>
+        <span class="ch-meta">February 2026 · 10 min read</span>
+      </div>
+      <h1 class="ch-title">Feature Detection &amp; Matching</h1>
+      <p class="ch-sub">SIFT keypoints, the 128-dimensional descriptor, and Lowe's ratio test.</p>
+      <p class="ch-dek">
+        Structure from Motion begins with a simple question: which pixels in two
+        photographs show the same point in the world? This chapter answers it.
+        We find distinctive points with SIFT, describe each one as a vector,
+        match those vectors between images, and throw away the matches we can't
+        trust. Source: <code>features.py</code>.
+      </p>
+    </header>
+
+    <div class="ch-body">
+
+      <aside class="ch-aside">
+        <p class="aside-label">On this page</p>
+        <nav class="toc">
+          <a href="#pipeline"   class="toc-link">The pipeline</a>
+          <a href="#detection"  class="toc-link">Finding keypoints</a>
+          <a href="#descriptor" class="toc-link">The descriptor</a>
+          <a href="#matching"   class="toc-link">Matching</a>
+          <a href="#ratio"      class="toc-link">The ratio test</a>
+          <a href="#class"      class="toc-link">Full implementation</a>
+          <a href="#pitfalls"   class="toc-link">Pitfalls</a>
+          <a href="#next"       class="toc-link">What's next</a>
+        </nav>
+        <div class="aside-series">
+          <p class="aside-label">Series</p>
+          <a class="series-item series-item--active"><span class="dot"></span>01 · Features</a>
+          <a href="ch2.html" class="series-item"><span class="dot"></span>02 · Fundamental Matrix</a>
+          <a href="ch3.html" class="series-item"><span class="dot"></span>03 · Triangulation</a>
+          <a href="ch4.html" class="series-item"><span class="dot"></span>04 · Evaluation</a>
+        </div>
+      </aside>
+
+      <div class="ch-prose">
+
+        <section id="pipeline">
+          <h2>The pipeline</h2>
+          <p>
+            casualSfM turns two photographs into a small 3D point cloud. It runs
+            in four stages, and each stage is an independent module. This chapter
+            is stage one.
+          </p>
+          <figure class="wide diagram">
+            <div class="flow">
+              <span class="flow-step flow-step--active">images in</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step flow-step--active">01 · features</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step">02 · fundamental matrix</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step">03 · triangulation</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step">04 · evaluation</span>
+            </div>
+          </figure>
+          <p>
+            The job of stage one is to produce two arrays of pixel coordinates,
+            one per image, of shape <code>(K, 2)</code>. Row <code>k</code> in the
+            first array and row <code>k</code> in the second point to the same
+            physical feature, seen from two camera positions. Everything
+            downstream is built on these correspondences.
+          </p>
+        </section>
+
+        <section id="detection">
+          <h2>Finding keypoints</h2>
+          <p>
+            We need points the algorithm can find again in a second photo, even
+            when the camera has moved and the lighting has shifted. Corners and
+            blobs work well for this. Flat walls and straight edges do not, because
+            they look the same as you slide along them.
+          </p>
+          <p>
+            SIFT (Lowe, 2004) finds blob-like points by building a
+            <strong>scale space</strong>: it blurs the image with Gaussians of
+            increasing width and subtracts neighbouring blur levels. This
+            difference-of-Gaussians response peaks wherever a blob sits at a
+            matching size, so a peak locates a feature in both position and scale.
+          </p>
+          <div class="wide math-figure">
+            <div class="math-figure__math">
+              <p class="pane-label">The math</p>
+              <p>A Gaussian blur at width <span class="m">\sigma</span>:</p>
+              <div class="m-block">G(x,y,\sigma) = \frac{1}{2\pi\sigma^2}\, \exp\!\left(-\frac{x^2+y^2}{2\sigma^2}\right)</div>
+              <p>Subtract two nearby blur levels to get the response we search:</p>
+              <div class="m-block">D(x,y,\sigma) = \big(G(x,y,k\sigma) - G(x,y,\sigma)\big) * I(x,y)</div>
+              <p>A keypoint is a local maximum or minimum of <span class="m">D</span> across a <span class="m">3\times3\times3</span> neighbourhood in space and scale.</p>
+            </div>
+            <div class="math-figure__code">
+              <p class="pane-label">The code</p>
+              <pre><code>sift = cv.SIFT_create()
+
+kp1, desc1 = sift.detectAndCompute(img1, None)
+kp2, desc2 = sift.detectAndCompute(img2, None)
+
+# kp:   list of cv.KeyPoint
+#   .pt    -> (x, y) pixel location
+#   .size  -> detected scale
+#   .angle -> dominant orientation
+# desc: float32 array, shape (N, 128)</code></pre>
+            </div>
+          </div>
+          <p>
+            OpenCV refines each peak to sub-pixel accuracy, then discards two kinds
+            of weak detections: low-contrast points that are probably noise, and
+            points that lie along an edge rather than on a true corner.
+          </p>
+        </section>
+
+        <section id="descriptor">
+          <h2>The descriptor</h2>
+          <p>
+            A location alone isn't enough to match a point. We also need a
+            <em>fingerprint</em>: a compact summary of the pixels around the
+            keypoint that stays stable when the image is rotated or relit.
+          </p>
+          <p>
+            SIFT builds this from gradients. It takes a <span class="m">16 \times 16</span> patch
+            around the keypoint, rotates the patch to the keypoint's dominant gradient
+            direction (which is what buys rotation invariance), splits it into a
+            <span class="m">4 \times 4</span> grid of cells, and builds an 8-bin histogram
+            of gradient directions in each cell.
+          </p>
+          <div class="wide math-figure">
+            <div class="math-figure__math">
+              <p class="pane-label">The math</p>
+              <p>Stacking every cell histogram gives the descriptor length:</p>
+              <div class="m-block">\underbrace{4 \times 4}_{\text{cells}} \times \underbrace{8}_{\text{bins}} = 128</div>
+              <p>It is then normalised so brightness changes don't matter:</p>
+              <div class="m-block">\mathbf{d} \leftarrow \frac{\mathbf{d}}{\lVert \mathbf{d} \rVert_2}, \quad \mathbf{d} \leftarrow \min(\mathbf{d},\,0.2), \quad \mathbf{d} \leftarrow \frac{\mathbf{d}}{\lVert \mathbf{d} \rVert_2}</div>
+              <p>Clamping at <span class="m">0.2</span> stops any single strong gradient from dominating the vector.</p>
+            </div>
+            <div class="math-figure__code">
+              <p class="pane-label">The code</p>
+              <pre><code># detectAndCompute already did this:
+# detection, orientation, and the
+# descriptor in one OpenCV call.
+
+desc1.shape   # -> (N, 128)
+desc1.dtype   # -> float32
+# each row has unit length (~1.0)
+
+# The vector encodes gradient
+# structure, not raw intensities,
+# so it survives lighting changes.</code></pre>
+            </div>
+          </div>
+          <p>
+            The result is one 128-number vector per keypoint. Two photos of the
+            same scene produce two clouds of these vectors, and matching becomes a
+            nearest-neighbour search between them.
+          </p>
+        </section>
+
+        <section id="matching">
+          <h2>Matching</h2>
+          <p>
+            For each descriptor in the first image, we find its closest descriptor
+            in the second by ordinary Euclidean distance. We actually keep the two
+            closest, because the runner-up is what tells us whether the best match
+            can be trusted.
+          </p>
+          <div class="wide math-figure">
+            <div class="math-figure__math">
+              <p class="pane-label">The math</p>
+              <p>Distance between two descriptors:</p>
+              <div class="m-block">d(\mathbf{a}, \mathbf{b}) = \lVert \mathbf{a} - \mathbf{b} \rVert_2 = \sqrt{\sum_{i=1}^{128} (a_i - b_i)^2}</div>
+              <p>For each descriptor in image 1, take the two nearest in image 2:</p>
+              <div class="m-block">m = \arg\min_{j} d(\mathbf{a}, \mathbf{b}_j), \qquad n = \arg\min_{j \neq m} d(\mathbf{a}, \mathbf{b}_j)</div>
+              <p><span class="m">m</span> is the best match, <span class="m">n</span> the second best.</p>
+            </div>
+            <div class="math-figure__code">
+              <p class="pane-label">The code</p>
+              <pre><code>bf = cv.BFMatcher()   # L2 norm, for
+                      # SIFT's float vectors
+
+raw = bf.knnMatch(desc1, desc2, k=2)
+# raw: list of (m, n) pairs
+#   m.distance -> nearest
+#   n.distance -> second nearest
+
+# ~8000 keypoints per image is
+# feasible: the heavy lifting runs
+# in optimised BLAS under the hood.</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="ratio">
+          <h2>The ratio test</h2>
+          <p>
+            Here's the key idea of the whole chapter. A match is trustworthy when
+            the best candidate is clearly closer than the second best. If the two
+            nearest descriptors are almost the same distance away, the point is
+            ambiguous (think repeated brickwork or tiled floors) and we drop it.
+          </p>
+          <div class="wide math-figure">
+            <div class="math-figure__math">
+              <p class="pane-label">The math</p>
+              <p>Keep a match only when:</p>
+              <div class="m-block">\frac{d(m)}{d(n)} < \tau, \qquad \tau = 0.75</div>
+              <p>
+                Small ratio means the best match stands out and we trust it.
+                Ratio near 1 means best and second-best are tied, so we discard it.
+              </p>
+            </div>
+            <div class="math-figure__code">
+              <p class="pane-label">The code</p>
+              <pre><code>good = [
+    m for m, n in raw
+    if m.distance < 0.75 * n.distance
+]
+
+# pull out the surviving coordinates
+pts1 = np.float32(
+    [kp1[m.queryIdx].pt for m in good])
+pts2 = np.float32(
+    [kp2[m.trainIdx].pt for m in good])
+# -> two (K, 2) float arrays</code></pre>
+            </div>
+          </div>
+          <div class="callout callout--insight">
+            <span class="callout-label">Why it works</span>
+            The ratio test is scale-free: it cares only about the relative gap
+            between best and second-best, never the absolute distances. Lowe
+            reported it removes about 90% of false matches while keeping 95% of
+            correct ones.
+          </div>
+        </section>
+
+        <section id="class">
+          <h2>Full implementation</h2>
+          <p>The whole stage is small enough to read in one screen.</p>
+          <figure class="wide">
+            <pre class="codeblock"><code>class FeatureMatcher:
+    def __init__(self, ratio_threshold: float = 0.75):
+        self.sift = cv.SIFT_create()
+        self.bf   = cv.BFMatcher()        # L2 norm by default
+        self.ratio_threshold = ratio_threshold
+
+    def __call__(self, img1_path, img2_path):
+        img1 = cv.imread(img1_path, cv.IMREAD_GRAYSCALE)
+        img2 = cv.imread(img2_path, cv.IMREAD_GRAYSCALE)
+
+        kp1, desc1 = self.sift.detectAndCompute(img1, None)
+        kp2, desc2 = self.sift.detectAndCompute(img2, None)
+
+        raw  = self.bf.knnMatch(desc1, desc2, k=2)
+        good = [m for m, n in raw
+                if m.distance < self.ratio_threshold * n.distance]
+
+        pts1 = np.float32([kp1[m.queryIdx].pt for m in good])
+        pts2 = np.float32([kp2[m.trainIdx].pt for m in good])
+        return pts1, pts2</code></pre>
+          </figure>
+          <div class="callout callout--note">
+            <span class="callout-label">Numbers from the fountain sequence</span>
+            SIFT finds about 8,000 keypoints per image. Matching returns roughly
+            4,000 raw pairs. The ratio test at <span class="m">\tau = 0.75</span>
+            leaves <strong>1,500 to 2,000</strong>. RANSAC in Ch 02 cuts that to
+            about 900 geometric inliers, and the cheirality check in Ch 03 lands
+            on a final <strong>701 triangulated points</strong>.
+          </div>
+        </section>
+
+        <section id="pitfalls">
+          <h2>Pitfalls</h2>
+          <p>
+            <strong>Load images in grayscale.</strong> Passing a 3-channel colour
+            image to <code>detectAndCompute</code> triggers an internal format
+            error. Always read with <code>cv.IMREAD_GRAYSCALE</code>.
+          </p>
+          <p>
+            <strong>Match the norm to the descriptor.</strong> SIFT produces float
+            vectors, so the L2 norm is correct. ORB produces binary vectors and
+            needs <code>BFMatcher(cv.NORM_HAMMING)</code>. Mixing them gives
+            meaningless distances.
+          </p>
+          <p>
+            <strong>The threshold depends on the scene.</strong> 0.75 suits our
+            richly textured fountain. On repetitive surfaces, lower it to around
+            0.6 to reject ambiguous matches, at the cost of keeping fewer overall.
+          </p>
+          <p>
+            <strong>These matches still contain outliers.</strong> The ratio test
+            is deliberately permissive. Rejecting genuinely wrong correspondences
+            is RANSAC's job, in the next chapter.
+          </p>
+        </section>
+
+        <section id="next">
+          <h2>What's next</h2>
+          <p>
+            Chapter 02 takes <code>pts1</code> and <code>pts2</code> and recovers
+            the <strong>fundamental matrix</strong>, the geometric relationship
+            between the two camera viewpoints, using a hand-rolled normalised
+            8-point algorithm wrapped in RANSAC.
+          </p>
+          <a href="ch2.html" class="next-link">
+            Chapter 02 · The Fundamental Matrix &amp; RANSAC →
+          </a>
+        </section>
+
+      </div><!-- /ch-prose -->
+    </div><!-- /ch-body -->
+
+    <footer class="ch-foot">
+      © 2026 Poorna Sasank Sesetti · <a href="../index.html">Back to Build Log</a>
+    </footer>
+  </article>
+
+  <script>
+    function renderMath(){
+      if (!window.katex) return;
+      document.querySelectorAll('.m-block').forEach(function(el){
+        if (el.dataset.done) return;
+        try { katex.render(el.textContent.trim(), el, { displayMode:true, throwOnError:false }); el.dataset.done=1; }
+        catch(e){}
+      });
+      document.querySelectorAll('.m').forEach(function(el){
+        if (el.dataset.done) return;
+        try { katex.render(el.textContent.trim(), el, { displayMode:false, throwOnError:false }); el.dataset.done=1; }
+        catch(e){}
+      });
+    }
+    if (document.readyState === 'complete') renderMath();
+    window.addEventListener('load', renderMath);
+
+    (function(){
+      var bar = document.getElementById('progress-bar');
+      if (!bar) return;
+      function upd(){
+        var h = document.documentElement;
+        var max = h.scrollHeight - h.clientHeight;
+        bar.style.width = max>0 ? (h.scrollTop/max*100)+'%' : '0%';
+      }
+      window.addEventListener('scroll', upd, {passive:true});
+      window.addEventListener('resize', upd); upd();
+    })();
+
+    (function(){
+      var headings = Array.from(document.querySelectorAll('.ch-prose section[id]'));
+      function linkFor(id){ return document.querySelector('.toc-link[href="#'+id+'"]'); }
+      var obs = new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          var l = linkFor(e.target.id);
+          if (l) l.classList.toggle('is-active', e.isIntersecting);
+        });
+      }, { rootMargin:'-72px 0px -60% 0px', threshold:0 });
+      headings.forEach(function(h){ obs.observe(h); });
+      function trail(){
+        headings.forEach(function(h){
+          var l = linkFor(h.id); if(!l) return;
+          l.classList.toggle('is-registered', h.getBoundingClientRect().top < 90);
+        });
+      }
+      var t=false;
+      window.addEventListener('scroll', function(){
+        if(!t){ requestAnimationFrame(function(){ trail(); t=false; }); t=true; }
+      }, {passive:true});
+      trail();
+    })();
+  </script>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

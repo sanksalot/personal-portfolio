@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BallBot - Poorna Sasank Sesetti</title>
+<meta name="description" content="A mobile robot that finds a coloured ball and chases it.">
+<script>(function(){var t=localStorage.getItem('ps-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/paper.css">
+</head>
+<body>
+
+<canvas id="cloud"></canvas>
+
+<header class="masthead">
+  <h1><a href="../index.html">Poorna Sasank Sesetti</a></h1>
+  <p class="tagline">Robotics, perception, SLAM.</p>
+
+  <img class="portrait" src="../assets/images/poorna-portrait.jpg" alt="Poorna Sasank Sesetti">
+
+  <nav class="menu">
+    <input id="menu-check" type="checkbox" hidden>
+    <label id="menu-label" for="menu-check" hidden>
+      <span class="icon close-icon">&#10005;</span>
+      <span class="icon open-icon">&#9776;</span>
+      <span class="text">Menu</span>
+    </label>
+    <ul>
+      <li><a href="../index.html">About</a></li>
+      <li><a href="../index.html#projects">Project graph</a></li>
+      <li class="active"><a href="../projects.html">All projects</a></li>
+      <li><a href="../blog/index.html">Build log</a></li>
+      <li><a href="../index.html#publications">Publications</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <p class="aside-note">Bonn, Germany</p>
+
+    <button class="theme-switch" id="theme-toggle" type="button"
+            role="switch" aria-checked="false" aria-label="Dark mode">
+      <span class="switch-track">
+        <span class="switch-thumb"><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.6v2.6M12 19.8v2.6M4 4l1.9 1.9M18.1 18.1 20 20M1.6 12h2.6M19.8 12h2.6M4 20l1.9-1.9M18.1 5.9 20 4"/></svg><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.7 6.7 0 0 0 9.9 9.9z"/></svg></span>
+      </span>
+    </button>
+</header>
+
+<article class="main">
+
+
+  <header class="title">
+    <h1>BallBot</h1>
+  </header>
+
+  <p class="tldr">A two-wheeled robot that spots a coloured ball with its camera and chases it.</p>
+  <p class="proj-links"><a href="https://github.com/spicyram3n/BallBot">Code</a></p>
+
+
+  <h3>How it works</h3>
+  <ol class="steps">
+    <li><b>See.</b> HSV colour thresholding, which holds up when the lighting changes.</li>
+    <li><b>Steer.</b> The ball’s offset from the image centre feeds a PID controller for steering and speed.</li>
+  </ol>
+
+  <p class="stack">2024 · personal project<br>ROS 2 · Gazebo · OpenCV · Python</p>
+
+
+  <p class="note centered back-link"><a href="../projects.html">&larr; All projects</a></p>
+
+  <footer>
+    <hr>
+    <div class="copyright"><sub>&copy;
+      <a href="../index.html">Poorna Sasank Sesetti</a> 2026 |
+      <a href="https://github.com/spicyram3n/personal-portfolio">source</a>
+    </sub></div>
+  </footer>
+
+</article>
+
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

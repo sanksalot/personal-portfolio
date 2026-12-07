@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects - Poorna Sasank Sesetti</title>
+<meta name="description" content="Robotics, vision and perception projects, mostly written from scratch in C++ and Python.">
+<script>(function(){var t=localStorage.getItem('ps-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/paper.css">
+</head>
+<body>
+
+<canvas id="cloud"></canvas>
+
+<header class="masthead">
+  <h1><a href="index.html">Poorna Sasank Sesetti</a></h1>
+  <p class="tagline">Robotics, perception, SLAM.</p>
+
+  <img class="portrait" src="assets/images/poorna-portrait.jpg" alt="Poorna Sasank Sesetti">
+
+  <nav class="menu">
+    <input id="menu-check" type="checkbox" hidden>
+    <label id="menu-label" for="menu-check" hidden>
+      <span class="icon close-icon">&#10005;</span>
+      <span class="icon open-icon">&#9776;</span>
+      <span class="text">Menu</span>
+    </label>
+    <ul>
+      <li><a href="index.html">About</a></li>
+      <li><a href="index.html#projects">Project graph</a></li>
+      <li class="active"><a href="projects.html">All projects</a></li>
+      <li><a href="blog/index.html">Build log</a></li>
+      <li><a href="index.html#publications">Publications</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <p class="aside-note">Bonn, Germany</p>
+
+  <button class="theme-switch" id="theme-toggle" type="button"
+          role="switch" aria-checked="false" aria-label="Dark mode">
+    <span class="switch-track">
+      <span class="switch-thumb"><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.6v2.6M12 19.8v2.6M4 4l1.9 1.9M18.1 18.1 20 20M1.6 12h2.6M19.8 12h2.6M4 20l1.9-1.9M18.1 5.9 20 4"/></svg><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.7 6.7 0 0 0 9.9 9.9z"/></svg></span>
+    </span>
+  </button>
+</header>
+
+<article class="main">
+
+  <header class="title">
+    <h1>Projects</h1>
+    <h3 class="subtitle">Robotics, vision and perception. Mostly written from scratch in C++ and Python.</h3>
+    <hr>
+  </header>
+
+  <p class="note centered" id="filter">
+    Show:
+    <button class="tog on" data-filter="all">all</button> &middot;
+    <button class="tog" data-filter="robotics">robotics</button> &middot;
+    <button class="tog" data-filter="vision">vision</button> &middot;
+    <button class="tog" data-filter="ongoing">ongoing</button>
+    <span id="count"></span>
+  </p>
+
+  <section class="projects" id="list">
+
+    <article class="project-card" data-tags="robotics ongoing">
+      <a class="project-link" href="projects/ovmm.html">
+        <div class="thumb">
+          <video src="assets/media/projects/ovmm-demo.mp4" poster="assets/media/projects/hsr-ovmm-web.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Toyota HSR fetching an object"></video>
+          <span class="project-years">2026–present</span>
+        </div>
+        <h3 class="project-title">Open-Vocab Mobile Manipulation</h3>
+        <p class="project-desc">Ask a robot for an object in plain English and it finds it and picks it up.</p>
+      </a>
+    </article>
+
+    <article class="project-card" data-tags="vision ongoing">
+      <a class="project-link" href="projects/lidar-pipeline.html">
+        <div class="thumb">
+          <img src="assets/media/projects/moro-lidar-web.jpg" alt="Merged airborne and mobile LiDAR point cloud of a Bonn street corridor, coloured by height" loading="lazy">
+          <span class="project-years">2026–present</span>
+        </div>
+        <h3 class="project-title">Geospatial LiDAR Pipeline</h3>
+        <p class="project-desc">Merging aerial and street-level laser scans of Bonn into one 3D model.</p>
+      </a>
+    </article>
+
+    <article class="project-card" data-tags="vision">
+      <a class="project-link" href="projects/casualsfm.html">
+        <div class="thumb">
+          <img src="assets/media/projects/casualsfm-web.jpg" alt="Sparse 3D point cloud triangulated from two photographs of a fountain" loading="lazy">
+          <span class="project-years">2025</span>
+        </div>
+        <h3 class="project-title">casualSfM</h3>
+        <p class="project-desc">Turning ordinary photographs into a 3D point cloud, built from scratch.</p>
+      </a>
+    </article>
+
+    <article class="project-card" data-tags="robotics ongoing">
+      <a class="project-link" href="projects/slam-factory.html">
+        <div class="thumb">
+          <img src="assets/media/projects/ekf-slam-web.jpg" alt="EKF SLAM run showing the estimated trajectory, landmark estimates and uncertainty ellipses" loading="lazy">
+          <span class="project-years">2026–present</span>
+        </div>
+        <h3 class="project-title">EKF SLAM (slam-factory)</h3>
+        <p class="project-desc">A robot working out where it is while mapping what is around it.</p>
+      </a>
+    </article>
+
+    <article class="project-card" data-tags="robotics">
+      <a class="project-link" href="projects/ballbot.html">
+        <div class="thumb thumb--empty">
+          ROS 2 · Gazebo · OpenCV · Python
+          <span class="project-years">2024</span>
+        </div>
+        <h3 class="project-title">BallBot</h3>
+        <p class="project-desc">A robot that spots a coloured ball with its camera and drives after it.</p>
+      </a>
+    </article>
+
+    <article class="project-card" data-tags="robotics">
+      <a class="project-link" href="projects/ur5e-ik.html">
+        <div class="thumb thumb--empty">
+          MuJoCo · Python · SciPy
+          <span class="project-years">2024</span>
+        </div>
+        <h3 class="project-title">UR5e IK Control in MuJoCo</h3>
+        <p class="project-desc">Working out the joint angles a robot arm needs to reach a point, three ways.</p>
+      </a>
+    </article>
+
+    <article class="project-card" data-tags="robotics">
+      <a class="project-link" href="projects/turtlebot3-mqtt.html">
+        <div class="thumb thumb--empty">
+          ROS 2 · Gazebo · MQTT
+          <span class="project-years">2024</span>
+        </div>
+        <h3 class="project-title">MQTT Remote Control of TurtleBot3</h3>
+        <p class="project-desc">Driving a robot in one place from a computer somewhere else.</p>
+      </a>
+    </article>
+
+  </section>
+
+  <p class="note centered">
+    The four main ones as a project graph, showing what they share, is on the
+    <a href="index.html#projects">home page</a>.
+  </p>
+
+  <footer>
+    <hr>
+    <div class="copyright"><sub>&copy;
+      <a href="index.html">Poorna Sasank Sesetti</a> 2026 |
+      <a href="https://github.com/spicyram3n/personal-portfolio">source</a>
+    </sub></div>
+  </footer>
+
+</article>
+
+<script src="assets/js/site.js"></script>
+<script>
+/* filter the grid by tag; plain show/hide */
+(function () {
+  var buttons = document.querySelectorAll('#filter button');
+  var cards   = document.querySelectorAll('#list .project-card');
+  var count   = document.getElementById('count');
+
+  function apply(f) {
+    var n = 0;
+    cards.forEach(function (c) {
+      var show = f === 'all' || (c.dataset.tags || '').indexOf(f) !== -1;
+      c.style.display = show ? '' : 'none';
+      if (show) n++;
+    });
+    count.textContent = '(' + n + (n === 1 ? ' project)' : ' projects)');
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      buttons.forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      apply(b.dataset.filter);
+    });
+  });
+
+  apply('all');
+})();
+</script>
+</body>
+</html>
