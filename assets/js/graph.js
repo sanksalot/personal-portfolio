@@ -17,7 +17,7 @@
   function css(v) {
     return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   }
-  var col = {};
+  var col = {}, ghPath = null;
   function readColors() {
     col.proj = css('--node');
     col.tool = css('--node-tool');
@@ -25,6 +25,7 @@
     col.text = css('--text');
     col.dim  = css('--dim');
     col.bg   = css('--bg');
+    col.star = css('--star');
   }
 
   /* ── data ── */
@@ -34,7 +35,7 @@
       stack: 'ROS 2 · Mask3D · SAM 3 · Nav2 · AnyGrasp',
       desc: 'Ask a robot for an object in plain English and it finds it and picks it up, in a room it has scanned only once.',
       foot: 'University of Bonn',
-      link: 'projects/ovmm.html', linkText: 'Full details \u2192',
+      link: 'projects/ovmm.html', linkText: 'Full details \u2192', repo: 'sanksalot/dora-ovmm',
       tools: ['ros2', 'mask3d', 'sam3', 'nav2', 'anygrasp', 'docker', 'scenegraph'] },
 
     { id: 'moro', label: 'Geospatial LiDAR Pipeline', kind: 'project',
@@ -48,9 +49,9 @@
     { id: 'sfm', label: 'casualSfM', kind: 'project',
       meta: 'Vision · reconstruction · personal',
       stack: 'Python · OpenCV · NumPy',
-      desc: 'Turning two ordinary photographs into a 3D point cloud. Written from scratch, and taken apart chapter by chapter in the build log.',
+      desc: 'Turning two ordinary photographs into a 3D point cloud. Written from scratch.',
       foot: 'personal project',
-      link: 'projects/casualsfm.html', linkText: 'Full details \u2192',
+      link: 'projects/casualsfm.html', linkText: 'Full details \u2192', repo: 'sanksalot/casualSfM',
       tools: ['python', 'opencv', 'numpy', 'reconstruction', 'sfm'] },
 
     { id: 'ekf', label: 'EKF SLAM (slam-factory)', kind: 'project',
@@ -58,7 +59,7 @@
       stack: 'Python · ROS 2 · NumPy',
       desc: 'A robot working out where it is while mapping what is around it, since neither question can be answered without the other.',
       foot: 'personal project',
-      link: 'projects/slam-factory.html', linkText: 'Full details \u2192',
+      link: 'projects/slam-factory.html', linkText: 'Full details \u2192', repo: 'sanksalot/slam-factory',
       tools: ['python', 'ros2', 'numpy', 'slam'] }
   ];
 
@@ -86,6 +87,9 @@
   }
 
   projects.forEach(function (p) { addNode(p.id, p.label, 'project', p); });
+  projects.forEach(function (p) {
+    if (p.repo && window.ghStars) ghStars(p.repo, function (n) { p.stars = n; if (reduce) draw(); });
+  });
 
   /* seed the projects on a circle rather than at random, so the layout
      settles the same readable way every load */
@@ -188,6 +192,19 @@
         var max = W < 480 ? 15 : (W < 700 ? 26 : 34);   /* shorter labels on narrow canvases */
         var label = n.label.length > max ? n.label.slice(0, max - 2) + '…' : n.label;
         ctx.fillText(label, n.x, n.y - n.r - 6);
+        /* live star count, set small and gold just after the project's name */
+        if (n.data && n.data.stars > 0) {
+          var sx = n.x + ctx.measureText(label).width / 2 + 6, sy = n.y - n.r - 6;
+          if (window.GH_MARK) {            /* GitHub mark, 10px, in the label's colour */
+            ghPath = ghPath || new Path2D(GH_MARK);
+            ctx.save(); ctx.translate(sx, sy - 9); ctx.scale(10 / 24, 10 / 24);
+            ctx.fillStyle = col.dim; ctx.fill(ghPath); ctx.restore();
+            sx += 13;
+          }
+          ctx.textAlign = 'left'; ctx.font = '600 11px "Open Sans", Verdana, sans-serif';
+          ctx.fillStyle = col.star; ctx.fillText('\u2605', sx, sy);
+          ctx.fillStyle = col.dim; ctx.fillText(n.data.stars, sx + ctx.measureText('\u2605').width + 2, sy);
+        }
       }
     });
   }
@@ -257,6 +274,7 @@
     if (n.kind === 'project' && n.data) {
       var d = n.data;
       pk.textContent = d.meta; pt.textContent = d.label;
+      if (d.stars > 0) pt.appendChild(starBadge(d.stars, 'in-title'));
       ps.textContent = d.stack; pd.textContent = d.desc; pf.textContent = d.foot;
       if (d.link) { pl.textContent = d.linkText; pl.href = d.link; } else { pl.textContent = ''; }
     } else {

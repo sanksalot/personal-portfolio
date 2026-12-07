@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/paper.css">
+<link rel="stylesheet" href="../assets/css/paper.css?v=20261210h">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
   <h1><a href="../index.html">Poorna Sasank Sesetti</a></h1>
   <p class="tagline">Robotics, perception, SLAM.</p>
 
-  <img class="portrait" src="../assets/images/poorna-portrait.jpg" alt="Poorna Sasank Sesetti">
+  <img class="portrait" src="../assets/images/poorna-portrait.jpg?v=20261209" alt="Poorna Sasank Sesetti">
 
   <nav class="menu">
     <input id="menu-check" type="checkbox" hidden>
@@ -32,7 +32,8 @@
       <li><a href="../index.html">About</a></li>
       <li><a href="../index.html#projects">Project graph</a></li>
       <li class="active"><a href="../projects.html">All projects</a></li>
-      <li><a href="../blog/index.html">Build log</a></li>
+      <li><a href="../hackathons.html">Hackathons</a></li>
+      <li><a href="../opensource.html">Open source</a></li>
       <li><a href="../index.html#publications">Publications</a></li>
       <li><a href="../index.html#contact">Contact</a></li>
     </ul>
@@ -46,6 +47,11 @@
         <span class="switch-thumb"><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.6v2.6M12 19.8v2.6M4 4l1.9 1.9M18.1 18.1 20 20M1.6 12h2.6M19.8 12h2.6M4 20l1.9-1.9M18.1 5.9 20 4"/></svg><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.7 6.7 0 0 0 9.9 9.9z"/></svg></span>
       </span>
     </button>
+
+  <a class="side-map" href="../hackathons.html" aria-label="Hackathons: map of places">
+    <canvas class="hackmap" data-mini></canvas>
+    <span>Hackathons &rarr;</span>
+  </a>
 </header>
 
 <article class="main">
@@ -65,8 +71,8 @@
 
   <h3>How it works</h3>
   <ol class="steps">
-    <li><b>Map once.</b> One recorded drive through the space becomes a laser map and a 3D scene graph. The lab: 3 rooms, 38 pieces of furniture, 111 objects.</li>
-    <li><b>Reason.</b> An LLM reads the scene graph and ranks where the target is likely to be. Plain requests like “bring me something to drink” also work.</li>
+    <li><b>Map once.</b> One recorded drive gives a laser map and a 3D scene graph (3 rooms, 38 furniture, 111 objects).</li>
+    <li><b>Reason.</b> An LLM ranks likely locations from the scene graph. Vague requests like “something to drink” work too.</li>
     <li><b>Navigate.</b> AMCL localises the robot and Nav2 parks it facing the right piece of furniture.</li>
     <li><b>Detect.</b> SAM 3 segments the target in the head RGB-D camera and fixes its 3D pose.</li>
     <li><b>Grasp.</b> GraspGenX proposes grasps and MoveIt plans the arm to pick and lift.</li>
@@ -75,24 +81,29 @@
   <h3>Active perception (in progress)</h3>
   <figure class="demo">
     <video src="../assets/media/projects/ovmm-active-perception.mp4" poster="../assets/media/projects/ovmm-active-perception-poster.jpg" controls playsinline preload="metadata" aria-label="Next-best-view planning in RViz"></video>
-    <figcaption>When the target is hidden, the robot scores candidate viewpoints and moves to the best one. This run shows the open problem: the chosen view is unreachable and retries fail.</figcaption>
+    <figcaption>Next-best-view search for hidden targets. Open problem: here the chosen view is unreachable.</figcaption>
   </figure>
 
   <p class="stack">2026 – present · with Aswin Srinivasan · Humanoid Robots Lab, University of Bonn<br>ROS 2 · Nav2 · MoveIt · SAM 3 · GraspGenX · DeepSeek · Docker</p>
 
 
-  <p class="note centered back-link"><a href="../projects.html">&larr; All projects</a></p>
+  <nav class="proj-nav" aria-label="More projects">
+    <a class="pn-prev" href="turtlebot3-mqtt.html" rel="prev">&larr; TurtleBot3 over MQTT</a>
+    <a class="pn-all" href="../projects.html">All projects</a>
+    <a class="pn-next" href="lidar-pipeline.html" rel="next">Geospatial LiDAR Pipeline &rarr;</a>
+  </nav>
 
   <footer>
     <hr>
     <div class="copyright"><sub>&copy;
       <a href="../index.html">Poorna Sasank Sesetti</a> 2026 |
-      <a href="https://github.com/spicyram3n/personal-portfolio">source</a>
+      <a href="https://github.com/sanksalot/personal-portfolio">source</a>
     </sub></div>
   </footer>
 
 </article>
 
-<script src="../assets/js/site.js"></script>
+<script src="../assets/js/site.js?v=20261210h"></script>
+<script src="../assets/js/hackmap.js?v=20261210h"></script>
 </body>
 </html>

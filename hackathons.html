@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hackathons - Poorna Sasank Sesetti</title>
+<meta name="description" content="Hackathons I have taken part in, on a map.">
+<script>(function(){var t=localStorage.getItem('ps-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/paper.css?v=20261210h">
+</head>
+<body>
+
+<canvas id="cloud"></canvas>
+
+<header class="masthead">
+  <h1><a href="index.html">Poorna Sasank Sesetti</a></h1>
+  <p class="tagline">Robotics, perception, SLAM.</p>
+
+  <img class="portrait" src="assets/images/poorna-portrait.jpg?v=20261209" alt="Poorna Sasank Sesetti">
+
+  <nav class="menu">
+    <input id="menu-check" type="checkbox" hidden>
+    <label id="menu-label" for="menu-check" hidden>
+      <span class="icon close-icon">&#10005;</span>
+      <span class="icon open-icon">&#9776;</span>
+      <span class="text">Menu</span>
+    </label>
+    <ul>
+      <li><a href="index.html">About</a></li>
+      <li><a href="index.html#projects">Project graph</a></li>
+      <li><a href="projects.html">All projects</a></li>
+      <li class="active"><a href="hackathons.html">Hackathons</a></li>
+      <li><a href="opensource.html">Open source</a></li>
+      <li><a href="index.html#publications">Publications</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <p class="aside-note">Bonn, Germany</p>
+
+  <button class="theme-switch" id="theme-toggle" type="button"
+          role="switch" aria-checked="false" aria-label="Dark mode">
+    <span class="switch-track">
+      <span class="switch-thumb"><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.6v2.6M12 19.8v2.6M4 4l1.9 1.9M18.1 18.1 20 20M1.6 12h2.6M19.8 12h2.6M4 20l1.9-1.9M18.1 5.9 20 4"/></svg><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.4A8.6 8.6 0 1 1 10.6 3.5a6.7 6.7 0 0 0 9.9 9.9z"/></svg></span>
+    </span>
+  </button>
+
+  <a class="side-map" href="hackathons.html" aria-label="Hackathons: map of places">
+    <canvas class="hackmap" data-mini></canvas>
+    <span>Hackathons &rarr;</span>
+  </a>
+</header>
+
+<article class="main">
+
+  <header class="title">
+    <h1>Hackathons</h1>
+    <hr>
+  </header>
+
+  <div class="map-wrap">
+    <canvas class="hackmap" aria-label="Map of hackathon locations, with arcs from Bonn"></canvas>
+  </div>
+
+  <div class="events">
+    <article class="event" data-lat="47.376" data-lon="8.548" data-city="Z&uuml;rich">
+      <time class="event-when">Dec 2026</time>
+      <div class="event-body">
+        <h4 class="event-title">Intel Robotics Hackathon <span class="event-place">European Robotics House (ERH), Z&uuml;rich</span></h4>
+        <p class="event-tldr">Didn&rsquo;t win it, but learned it, brick by brick.</p>
+        <p>My first time with a robot arm, VLAs or manipulation at all, in sim or on
+          hardware. We built pick-and-place sorting of LEGO bricks: an SO-101 arm shows each
+          brick to an inspection camera, AnomalyDINO flags defects, and a SmolVLA policy puts it
+          in the good or bad bin. It worked within limits; the mentors found it promising,
+          and we learned a lot. Two fixes from that weekend were later
+          <a href="opensource.html">merged into Physical AI Studio</a>.</p>
+        <p class="stack-line"><span>SO-101</span><span>SmolVLA</span><span>AnomalyDINO</span><span>RealSense</span><span>LeRobot</span></p>
+      </div>
+    </article>
+  </div>
+
+  <footer>
+    <hr>
+    <div class="copyright"><sub>&copy;
+      <a href="index.html">Poorna Sasank Sesetti</a> 2026 |
+      <a href="https://github.com/sanksalot/personal-portfolio">source</a>
+    </sub></div>
+  </footer>
+
+</article>
+
+<script src="assets/js/site.js?v=20261210h"></script>
+<script src="assets/js/hackmap.js?v=20261210h"></script>
+</body>
+</html>
